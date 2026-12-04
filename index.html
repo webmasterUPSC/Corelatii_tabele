@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stabilirea corelațiilor între tabele — Lecție interactivă E.R.R.E. (Clasa a XII-a B)</title>
+  <style>
+    :root {
+      --primary: #1a5276;
+      --primary-light: #2980b9;
+      --accent: #16a085;
+      --accent-dark: #0e6655;
+      --warn: #d35400;
+      --danger: #c0392b;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #1f2d3d;
+      --muted: #5d6d7e;
+      --border: #dce4ec;
+      --soft-blue: #ebf5fb;
+      --soft-green: #e8f8f5;
+      --soft-amber: #fef9e7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(26, 82, 118, 0.2);
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    header h1 { font-size: 1.85rem; margin-bottom: 6px; }
+    header p { font-size: 1rem; opacity: 0.92; }
+
+    .nav-erre {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 1080px;
+      margin: -20px auto 24px;
+      padding: 0 15px;
+    }
+
+    .nav-btn {
+      background: var(--card);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn:hover { transform: translateY(-2px); background: var(--soft-blue); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    main { max-width: 1080px; margin: 0 auto 40px; padding: 0 15px; }
+
+    .stage-panel { display: none; animation: fadeIn 0.25s ease; }
+    .stage-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 { color: var(--primary); font-size: 1.35rem; margin-bottom: 10px; }
+    .card h3 { color: var(--primary-light); font-size: 1.1rem; margin: 16px 0 8px; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
+
+    .quiz-item {
+      background: var(--soft-blue);
+      border-left: 4px solid var(--primary-light);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-item p { font-weight: 600; margin-bottom: 8px; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .opt-btn {
+      background: #fff;
+      border: 1px solid #b8cde0;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .opt-btn:hover { border-color: var(--primary); background: #f0f7fc; }
+    .opt-btn.correct { background: #d4efdf; border-color: var(--accent); color: #145a32; font-weight: 600; }
+    .opt-btn.wrong { background: #fadbd8; border-color: var(--danger); color: #78281f; }
+
+    .feedback { margin-top: 8px; font-size: 0.92rem; font-weight: 500; }
+
+    .hint-toggle {
+      background: #fff;
+      color: var(--primary);
+      border: 1px dashed var(--primary-light);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-right: 6px;
+      display: inline-block;
+    }
+
+    .hint-toggle:hover { background: var(--soft-blue); }
+
+    .hint-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background: var(--soft-amber);
+      border-left: 4px solid #f39c12;
+      font-size: 0.92rem;
+    }
+
+    .hint-box.open { display: block; }
+
+    .solution-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--soft-green);
+      border: 1px solid #a3e4d7;
+      font-size: 0.93rem;
+    }
+
+    .solution-box.open { display: block; }
+
+    .classroom-box {
+      background: #f0f9f6;
+      border: 1px solid #a3e4d7;
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+
+    .two-tables {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { background: var(--primary); color: #fff; }
+    tr:nth-child(even) td { background: #f9fbfd; }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+      margin-right: 8px;
+      margin-top: 6px;
+    }
+
+    .btn:hover { background: var(--accent-dark); }
+    .btn.secondary { background: var(--primary-light); }
+    .btn.warn { background: var(--warn); }
+
+    .rel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .rel-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fcfdfe;
+    }
+
+    .rel-tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .step-box {
+      background: var(--soft-green);
+      border: 1px solid #a3e4d7;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    ol.steps-list, ul.steps-list {
+      margin-left: 20px;
+      margin-top: 6px;
+    }
+
+    ol.steps-list li, ul.steps-list li {
+      margin-bottom: 5px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c5d1de;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    footer { text-align: center; padding: 20px; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">IP Liceul Teoretic „Petru Rareș”, mun. Soroca • Clasa a XII-a „B” (Umanist)</div>
+    <h1>Stabilirea corelațiilor între tabele</h1>
+    <p>Lecție publică interactivă la Informatică (SGBD Microsoft Access) • Cadru metodologic <strong>E.R.R.E.</strong></p>
+  </header>
+
+  <nav class="nav-erre" aria-label="Etapele lecției E.R.R.E.">
+    <button class="nav-btn active" onclick="showStage('evocare', this)">1. EVOCARE</button>
+    <button class="nav-btn" onclick="showStage('realizare', this)">2. REALIZAREA SENSULUI</button>
+    <button class="nav-btn" onclick="showStage('reflectie', this)">3. REFLECȚIE</button>
+    <button class="nav-btn" onclick="showStage('extindere', this)">4. EXTINDERE</button>
+  </nav>
+
+  <main>
+    <!-- ==================== 1. EVOCARE ==================== -->
+    <section id="evocare" class="stage-panel active">
+      <div class="card">
+        <h2>1. Evocare — Blitz-ul Proprietăților Câmpurilor (Manual, pag. 140)</h2>
+        <p class="muted">Reactualizăm proprietățile câmpurilor în SGBD Microsoft Access pe baza <code>BD_Liceu_2025</code>.</p>
+
+        <div class="quiz-item">
+          <p>Ex. 1: Examinați tabelul <em>Profesori</em> din <code>BD_Liceu_2025</code> și descrieți structura lui.</p>
+          <button class="hint-toggle" onclick="toggleBox('ev-ex1')">Indicații, pași și răspuns (Ex. 1)</button>
+          <div id="ev-ex1" class="hint-box">
+            <strong>Pași în Access:</strong> Deschideți <code>BD_Liceu_2025.accdb</code> → click dreapta pe tabelul <em>Profesori</em> → <strong>Design View</strong>.<br/>
+            <strong>Răspuns:</strong> Structura conține câmpurile de identificare (Cheia Primară), datele personale ale cadrului didactic și legătura către adresa profesorului (<code>Adrese_prof</code>) / disciplinele predate (<code>Prof_dis_clasa</code>).
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <p>Ex. 2–3: Ce tipuri de date alegem pentru o fotografie, adresa unei pagini Web și biografia unei personalități?</p>
+          <div class="options">
+            <button class="opt-btn" onclick="checkOpt(this, true, 'Corect! Attachment / OLE Object (fotografii), Hyperlink (adrese Web), Long Text / Memo (biografii).')">Attachment / Hyperlink / Long Text</button>
+            <button class="opt-btn" onclick="checkOpt(this, false, 'Nu chiar. O biografie poate depăși 255 de caractere și necesită Long Text (Memo).')">Short Text / Number / Currency</button>
+          </div>
+          <div class="feedback"></div>
+          <button class="hint-toggle" onclick="toggleBox('ev-ex23')">Vezi toate tipurile de date (Ex. 2–3)</button>
+          <div id="ev-ex23" class="hint-box">
+            <strong>Tipuri de date în Access:</strong> Short Text, Long Text (Memo), Number, Large Number, Date/Time, Currency, AutoNumber, Yes/No, OLE Object, Hyperlink, Attachment, Calculated, Lookup Wizard.<br/>
+            <strong>Răspuns Ex. 3:</strong> Fotografii → <em>Attachment</em> sau <em>OLE Object</em>; Pagini Web → <em>Hyperlink</em>; Biografie → <em>Long Text (Memo)</em>.
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <p>Ex. 4: Cum obligăm utilizatorul să completeze ultimele două câmpuri ale fiecărei înregistrări?</p>
+          <div class="options">
+            <button class="opt-btn" onclick="checkOpt(this, true, 'Corect! Setăm proprietatea Required = Yes pentru fiecare dintre cele două câmpuri.')">Setăm Required = Yes</button>
+            <button class="opt-btn" onclick="checkOpt(this, false, 'AutoNumber generează automat numere, nu obligă completarea câmpurilor.')">Folosim tipul AutoNumber</button>
+          </div>
+          <div class="feedback"></div>
+          <button class="hint-toggle" onclick="toggleBox('ev-ex4')">Pași în Access (Ex. 4)</button>
+          <div id="ev-ex4" class="hint-box">
+            <strong>Pași:</strong> Deschideți tabelul în <em>Design View</em> → selectați penultimul câmp → în panoul de jos <em>Field Properties (General)</em> setați <strong>Required = Yes</strong> → repetați pentru ultimul câmp → salvați (<code>Ctrl + S</code>).
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <p>Ex. 5–6: De ce un câmp non-cheie primară respinge duplicatele și cum verificăm elevii născuți în aceeași zi?</p>
+          <div class="options">
+            <button class="opt-btn" onclick="checkOpt(this, true, 'Corect! Proprietatea Indexed = Yes (No Duplicates) interzice valorile identice.')">Are Indexed = Yes (No Duplicates)</button>
+            <button class="opt-btn" onclick="checkOpt(this, false, 'Default Value setează doar o valoare implicită.')">Are Default Value = 0</button>
+          </div>
+          <div class="feedback"></div>
+          <button class="hint-toggle" onclick="toggleBox('ev-ex56')">Răspuns complet Ex. 5, 6, 7 și 10</button>
+          <div id="ev-ex56" class="hint-box">
+            <strong>Ex. 5:</strong> Pentru acel câmp s-a setat <code>Indexed = Yes (No Duplicates)</code>.<br/>
+            <strong>Ex. 6 (Elevi cu aceeași zi de naștere):</strong> Deschideți tabelul <em>Elevi</em> → poziționați cursorul pe câmpul datei nașterii → <em>Home → Sort & Filter → Ascending</em> (sau <em>Find Duplicates Query</em>).<br/>
+            <strong>Ex. 7 (Anul datei, fereastra 1930–2029):</strong> a) 01.01.01 → <strong>2001</strong>; b) 30.12.30 → <strong>1930</strong>; c) 17.12.89 → <strong>1989</strong>; d) 15.04.28 → <strong>2028</strong>.<br/>
+            <strong>Ex. 10 (Validation Rule pentru numere întregi):</strong> a) [10..99]: <code>Between 10 And 99</code>; b) 3 cifre: <code>Between 100 And 999</code> (sau <code>Between -999 And -100</code>); c) negative de 2 cifre: <code>Between -99 And -10</code>.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Situație-problemă: „Tabelul haotic” vs. Tabele corelate</h2>
+        <p>Observați ce se întâmplă când păstrăm dirigintele și clasa într-un singur tabel repetat pentru fiecare elev:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Elev</th>
+              <th>Cod Clasă</th>
+              <th>Clasa</th>
+              <th>Diriginte</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Popescu Ana</td><td>c12</td><td>XII-a B</td><td class="dir-cell">Semendeaev Angela</td></tr>
+            <tr><td>Ionescu Matei</td><td>c12</td><td>XII-a B</td><td class="dir-cell">Semendeaev Angela</td></tr>
+            <tr><td>Rusu Elena</td><td>c12</td><td>XII-a B</td><td class="dir-cell">Semendeaev Angela</td></tr>
+          </tbody>
+        </table>
+        <button class="btn warn" onclick="simulateChaosEdit()">1. Simulează modificarea doar pe primul rând</button>
+        <button class="btn" onclick="toggleBox('chaos-solution')">2. Vezi răspunsul și soluția (2 tabele)</button>
+        <button class="btn secondary" onclick="resetChaos()">Resetează tabelul</button>
+        <p id="chaos-msg" class="feedback"></p>
+
+        <div id="chaos-solution" class="solution-box">
+          <strong>Răspunsul la situația-problemă:</strong>
+          <ul class="steps-list">
+            <li><strong>Problema 1 (Redundanța):</strong> Numele clasei și al dirigintelui se repetă inutil pentru fiecare elev (de 30 de ori într-o clasă).</li>
+            <li><strong>Problema 2 (Anomalii de actualizare):</strong> Dacă modificăm dirigintele într-un singur rând, apar date contradictorii pentru același cod <code>c12</code>.</li>
+            <li><strong>Soluția relațională:</strong> Împărțim informația în <strong>2 tabele corelate printr-o relație 1 : ∞</strong> (<code>Clase</code> → <code>Elevi</code>, exact ca în <code>BD_Liceu_2025</code>). Dirigintele se modifică într-un singur loc!</li>
+          </ul>
+          <div class="two-tables">
+            <div>
+              <strong>Tabelul principal: <code>Clase</code> (partea „1”)</strong>
+              <table>
+                <thead><tr><th>Cod_Clasa (Cheie Primară)</th><th>Clasa</th><th>Diriginte</th></tr></thead>
+                <tbody><tr><td>c12</td><td>XII-a B</td><td>Semendeaev Angela</td></tr></tbody>
+              </table>
+            </div>
+            <div>
+              <strong>Tabelul subordonat: <code>Elevi</code> (partea „∞”)</strong>
+              <table>
+                <thead><tr><th>ID_Elev (PK)</th><th>Elev</th><th>Cod_Clasa (Cheie Străină)</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Popescu Ana</td><td>c12</td></tr>
+                  <tr><td>2</td><td>Ionescu Matei</td><td>c12</td></tr>
+                  <tr><td>3</td><td>Rusu Elena</td><td>c12</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. REALIZAREA SENSULUI ==================== -->
+    <section id="realizare" class="stage-panel">
+      <div class="card">
+        <h2>2. Realizarea sensului — Tipuri de corelații și schema <code>BD_Liceu_2025</code></h2>
+        <p class="muted">Condiție obligatorie în Access: câmpul <strong>Cheie Primară</strong> (tabelul principal) și câmpul <strong>Cheie Străină</strong> (tabelul subordonat) trebuie să aibă <strong>același tip de date (Data Type)</strong> și aceeași dimensiune.</p>
+        <div class="rel-grid">
+          <div class="rel-card">
+            <span class="rel-tag">Corelația 1 : 1 (Unu-la-unu)</span>
+            <p><strong>În <code>BD_Liceu_2025</code>:</strong> <code>Elevi</code> ↔ <code>Adrese_elevi</code>; <code>Profesori</code> ↔ <code>Adrese_prof</code>.</p>
+            <p class="muted"><strong>Analogie umanistă:</strong> Un cetățean ↔ Un buletin de identitate.</p>
+          </div>
+          <div class="rel-card">
+            <span class="rel-tag">Corelația 1 : ∞ (Unu-la-mai-mulți)</span>
+            <p><strong>În <code>BD_Liceu_2025</code>:</strong> <code>Clase</code> → <code>Elevi</code>; <code>Profiluri</code> → <code>Clase</code>.</p>
+            <p class="muted"><strong>Analogie umanistă:</strong> Un autor → Mai multe opere literare.</p>
+          </div>
+          <div class="rel-card">
+            <span class="rel-tag">Corelația ∞ : ∞ (Mai-mulți-la-mai-mulți)</span>
+            <p><strong>În <code>BD_Liceu_2025</code>:</strong> <code>Profesori</code> – <code>Discipline</code> – <code>Clase</code> prin tabelul de legătură <code>Prof_dis_clasa</code>.</p>
+            <p class="muted"><strong>Analogie umanistă:</strong> Cititori ↔ Cărți împrumutate.</p>
+          </div>
+        </div>
+
+        <h3>A. Aplicație dirijată: Stabilirea corelațiilor pe tabelele existente din <code>BD_Liceu_2025.accdb</code></h3>
+        <p class="muted">Salvați mai întâi <code>BD_Liceu_2025.accdb</code> într-un folder local, apoi deschideți <strong>Database Tools → Relationships</strong> și stabiliți împreună legăturile:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Tabel principal (Cheie Primară)</th>
+              <th>Tabel subordonat (Cheie Străină)</th>
+              <th>Tip corelație</th>
+              <th>Semnificație</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Profiluri</code></td><td><code>Clase</code></td><td><strong>1 : ∞</strong></td><td>Un profil (real / umanist) are mai multe clase</td></tr>
+            <tr><td><code>Clase</code></td><td><code>Elevi</code></td><td><strong>1 : ∞</strong></td><td>O clasă are mai mulți elevi</td></tr>
+            <tr><td><code>Elevi</code></td><td><code>Adrese_elevi</code></td><td><strong>1 : 1</strong></td><td>Un elev are o fișă de adresă/domiciliu</td></tr>
+            <tr><td><code>Profesori</code></td><td><code>Adrese_prof</code></td><td><strong>1 : 1</strong></td><td>Un profesor are o fișă de adresă/domiciliu</td></tr>
+            <tr><td><code>Profesori</code>, <code>Discipline</code>, <code>Clase</code></td><td><code>Prof_dis_clasa</code></td><td><strong>1 : ∞</strong> (x3)</td><td>Tabel de joncțiune pentru încadrarea profesorilor pe clase și discipline</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ACTIVITATE PRACTICĂ DE LABORATOR (Liceu 2026 / Model Clasa de elevi) -->
+      <div class="card">
+        <h2>B. Activitate practică (Lucrare de laborator — Google Classroom): Baza de date „Liceu 2026”</h2>
+        <div class="classroom-box">
+          <p><strong>Sarcina din Google Classroom (Tema: <em>Stabilirea corelațiilor între tabele</em>):</strong></p>
+          <p>Creați în MS Access baza de date <strong><code>Liceu_2026.accdb</code></strong> (după modelul <em>Clasa de elevi</em>). Creați tabelele necesare, stabiliți corelațiile dintre acestea și completați-le cu date (minimum 10 înregistrări per tabel), apoi încărcați în Classroom atât <strong>baza de date Access</strong>, cât și <strong>Raportul Word (Portofoliul lucrului individual)</strong> cu capturi de ecran.</p>
+        </div>
+
+        <h3>1. Schema conceptuală (4 tabele — relații <code>1 : ∞</code> către tabelul de legătură <code>Reușita</code>)</h3>
+        <div class="two-tables">
+          <div>
+            <strong>Tabelul 1: <code>Disciplina</code> (partea „1”)</strong>
+            <table>
+              <thead><tr><th>Câmp</th><th>Tip de date</th></tr></thead>
+              <tbody>
+                <tr><td><code>ID_Disciplina</code> (PK)</td><td>AutoNumber / Number</td></tr>
+                <tr><td><code>Denumire_disciplina</code></td><td>Short Text</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <strong>Tabelul 2: <code>Profesori</code> (partea „1”)</strong>
+            <table>
+              <thead><tr><th>Câmp</th><th>Tip de date</th></tr></thead>
+              <tbody>
+                <tr><td><code>ID_Profesor</code> (PK)</td><td>AutoNumber / Number</td></tr>
+                <tr><td><code>Nume</code>, <code>Prenume</code></td><td>Short Text</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <strong>Tabelul 3: <code>Elevi</code> (partea „1”)</strong>
+            <table>
+              <thead><tr><th>Câmp</th><th>Tip de date</th></tr></thead>
+              <tbody>
+                <tr><td><code>ID_Elev</code> (PK)</td><td>AutoNumber / Number</td></tr>
+                <tr><td><code>Nume</code>, <code>Prenume</code>, <code>Adresa</code>, <code>Telefon</code></td><td>Short Text</td></tr>
+                <tr><td><code>E-mail</code> / <code>Foto</code></td><td>Hyperlink / OLE Object</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <strong>Tabelul 4: <code>Reușita</code> (tabel de corelație „∞”)</strong>
+            <table>
+              <thead><tr><th>Câmp</th><th>Tip de date</th></tr></thead>
+              <tbody>
+                <tr><td><code>ID_Reușita</code> (PK)</td><td>AutoNumber</td></tr>
+                <tr><td><code>ID_Elev</code> (FK)</td><td>Number (Lookup → Elevi)</td></tr>
+                <tr><td><code>ID_Profesor</code> (FK)</td><td>Number (Lookup → Profesori)</td></tr>
+                <tr><td><code>ID_Disciplina</code> (FK)</td><td>Number (Lookup → Disciplina)</td></tr>
+                <tr><td><code>Data</code> / <code>Nota</code> / <code>Calificativ</code></td><td>Date/Time / Number / Short Text</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <button class="btn" onclick="toggleBox('lab-model-data')">Vezi datele model din exemplu & Pașii pentru Raportul Word</button>
+        <div id="lab-model-data" class="solution-box">
+          <strong>Date orientative pentru completarea tabelelor (conform fișei model):</strong>
+          <ul class="steps-list">
+            <li><strong>Disciplina (1–10):</strong> 1. Matematica; 2. Fizica; 3. Biologia; 4. Chimia; 5. Informatica; 6. Geografia; 7. Limba Română; 8. Ed. Muzicală; 9. Ed. Tehnologică; 10. Ed. Fizică.</li>
+            <li><strong>Profesori (1–10):</strong> 1. Semendeaev Angela; 2. Ciubuc Lilia; 3. Dorogan Elena; 4. Melnic Veronica; 5. Bunescu Lucia; 6. Ignatov Raisa; 7. Istrati Oleg; 8. Mitrofan Dionisie; 9. Andriuța Ecaterina; 10. Alexei Ion.</li>
+            <li><strong>Elevi (10 elevi):</strong> ID_Elev, Nume, Prenume, Adresa, Telefon, E-mail, Foto (BMP/Attachment).</li>
+            <li><strong>Reușita (10 note/calificative):</strong> Corelează fiecare elev cu profesorul, disciplina, data evaluării și nota (ex.: 12.02.2024 – Nota 7) sau calificativul (FB, A).</li>
+          </ul>
+          <p style="margin-top:8px;"><strong>Ce trebuie să conțină Raportul Word încărcat în Classroom (Portofoliul lucrului individual):</strong></p>
+          <ol class="steps-list">
+            <li>Foaia de titlu (IP Liceul Teoretic „Petru Rareș”, mun. Soroca — Portofoliul lucrului individual la Informatică, MS Access, 2026);</li>
+            <li><strong>Figura 1:</strong> Captura ferestrei <em>Relationships</em> cu toate cele 3 corelații <code>1 : ∞</code> active;</li>
+            <li><strong>Figurile 2–5:</strong> Capturi din <em>Datasheet View</em> cu datele completate pentru <code>Disciplina</code>, <code>Profesori</code>, <code>Elevi</code> și <code>Reușita</code>;</li>
+            <li>Concluzia scurtă despre rolul integrității referențiale în evitarea introducerii notelor pentru elevi sau discipline inexistente.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>C. Algoritmul în 5 pași în Access (Ex. 1, pag. 142) & Integritatea Referențială</h2>
+        <div class="options">
+          <button class="opt-btn" onclick="showAlgoStep(1)">Pasul 1</button>
+          <button class="opt-btn" onclick="showAlgoStep(2)">Pasul 2</button>
+          <button class="opt-btn" onclick="showAlgoStep(3)">Pasul 3</button>
+          <button class="opt-btn" onclick="showAlgoStep(4)">Pasul 4</button>
+          <button class="opt-btn" onclick="showAlgoStep(5)">Pasul 5</button>
+          <button class="opt-btn" onclick="showAlgoStep(0)">Toți pașii</button>
+        </div>
+        <div id="algo-desc" class="step-box">
+          <strong>Pasul 1:</strong> Închideți toate tabelele deschise în Microsoft Access pentru a evita blocarea modificărilor de structură.
+        </div>
+
+        <h3>Simulator: Cascade Delete Related Records (Exemplul din manual, pag. 142)</h3>
+        <p class="muted">În manual (pag. 142), ștergerea înregistrării cu codul <code>c12</code> (clasa a XII-a D) elimină automat și elevii clasei respective dacă este activată ștergerea în cascadă.</p>
+        <label><input type="checkbox" id="cascade-del-chk" checked /> Bifează <strong>Cascade Delete Related Records</strong></label><br/>
+        <button class="btn warn" onclick="simulateCascadeDelete()">Șterge înregistrarea „c12” din tabelul Clase</button>
+        <button class="btn secondary" onclick="resetCascadeDemo()">Refă datele</button>
+        <div id="cascade-result" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. REFLECȚIE ==================== -->
+    <section id="reflectie" class="stage-panel">
+      <div class="card">
+        <h2>3. Reflecție — Aplicație individuală de consolidare: Tabelul <code>Arii_curriculare</code> (Ex. 3, pag. 142)</h2>
+        <p><strong>Sarcina din manual:</strong> Deschideți baza de date <em>Liceu</em>. Creați și completați în ea tabelul <strong>Arii curriculare</strong>, apoi stabiliți o corelație <code>1 : ∞</code> dintre acest tabel și tabelul <strong>Discipline</strong>:</p>
+
+        <table>
+          <thead>
+            <tr><th>Cod_Arie (Cheie Primară)</th><th>Denumire_Arie</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>a</td><td>Limbă și comunicare</td></tr>
+            <tr><td>b</td><td>Educație socioumanistică (istorie, geografie, educație civică)</td></tr>
+            <tr><td>c</td><td>Matematică și științe (matematică, fizică, chimie, biologie)</td></tr>
+            <tr><td>d</td><td>Tehnologii (informatică)</td></tr>
+            <tr><td>e</td><td>Sport (educație fizică)</td></tr>
+          </tbody>
+        </table>
+
+        <button class="btn" onclick="toggleBox('guide-ex3')">Ghid pas cu pas pentru creare în Access (Ex. 3)</button>
+        <div id="guide-ex3" class="solution-box">
+          <strong>Pașii de lucru în SGBD Microsoft Access:</strong>
+          <ol class="steps-list">
+            <li><strong>Crearea tabelului:</strong> Fila <em>Create → Table Design</em>. Definiți câmpurile:
+              <ul>
+                <li><code>Cod_Arie</code> — tip <em>Short Text</em> (Field Size: 2), click dreapta → <strong>Primary Key</strong> (cheița galbenă);</li>
+                <li><code>Denumire_Arie</code> — tip <em>Short Text</em> (Field Size: 100).</li>
+              </ul>
+            </li>
+            <li><strong>Salvarea și completarea:</strong> Apăsați <code>Ctrl + S</code>, denumiți tabelul <code>Arii_curriculare</code>, treceți în <em>Datasheet View</em> și introduceți cele 5 rânduri (<code>a</code> – <code>e</code>).</li>
+            <li><strong>Verificarea tabelului <em>Discipline</em>:</strong> Deschideți <em>Discipline</em> în <em>Design View</em> și verificați câmpul de legătură către aria curriculară (să aibă același tip <em>Short Text</em> și valori doar din <code>{a, b, c, d, e}</code>).</li>
+            <li><strong>Stabilirea corelației 1 : ∞:</strong> Închideți ambele tabele → fila <em>Database Tools → Relationships</em> → <em>Show Table</em> → adăugați <code>Arii_curriculare</code> → trageți <code>Cod_Arie</code> peste câmpul corespunzător din <code>Discipline</code> → bifați <strong>Enforce Referential Integrity</strong> și <strong>Cascade Update Related Fields</strong> → apăsați <strong>Create</strong>.</li>
+          </ol>
+        </div>
+
+        <h3>Listă de verificare la calculator (Autoevaluare)</h3>
+        <div class="check-row"><input type="checkbox" /> Am stabilit în etapa anterioară corelațiile din <code>BD_Liceu_2025</code> și am început structura <code>Liceu_2026.accdb</code>.</div>
+        <div class="check-row"><input type="checkbox" /> Am creat tabelul <code>Arii_curriculare</code> cu cheia primară <code>Cod_Arie</code> și am introdus cele 5 arii (a–e).</div>
+        <div class="check-row"><input type="checkbox" /> Am deschis <em>Database Tools → Relationships</em> și am tras <code>Cod_Arie</code> peste câmpul corespunzător din <code>Discipline</code>.</div>
+        <div class="check-row"><input type="checkbox" /> Am bifat <em>Enforce Referential Integrity</em> și am verificat apariția corelației <code>1 : ∞</code>.</div>
+
+        <h3>Întrebări de consolidare cu răspunsuri (Ex. 1, 2, 4, 5 – pag. 142)</h3>
+
+        <div class="quiz-item">
+          <p>Ex. 2: Ce înseamnă integritatea referențială a datelor?</p>
+          <button class="hint-toggle" onclick="toggleBox('ans-ex2')">Vezi răspunsul model (Ex. 2)</button>
+          <div id="ans-ex2" class="hint-box">
+            <strong>Răspuns:</strong> Integritatea referențială este un sistem de reguli aplicat de SGBD pentru a menține validitatea legăturilor dintre tabele și a preveni apariția înregistrărilor „orfane”. Ea nu permite introducerea unei valori în cheia străină a tabelului subordonat dacă aceasta nu există în cheia primară a tabelului principal și interzice ștergerea unei înregistrări principale care are înregistrări asociate.
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <p>Ex. 4: Care este rolul caracteristicii <em>Cascade Update Related Fields</em> a unei corelații?</p>
+          <div class="options">
+            <button class="opt-btn" onclick="checkOpt(this, true, 'Corect! Modificarea valorii cheii primare actualizează automat cheia străină în înregistrările subordonate.')">Actualizează automat cheia străină la modificarea cheii primare</button>
+            <button class="opt-btn" onclick="checkOpt(this, false, 'Aceasta este funcția Cascade Delete Related Records.')">Șterge automat înregistrările din tabelul subordonat</button>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p>Ex. 5: Cu ce scop se utilizează caracteristica <em>Cascade Delete Related Records</em> a unei corelații?</p>
+          <button class="hint-toggle" onclick="toggleBox('ans-ex5')">Vezi răspunsul model (Ex. 5)</button>
+          <div id="ans-ex5" class="hint-box">
+            <strong>Răspuns:</strong> Se utilizează pentru a asigura ștergerea în cascadă: atunci când se elimină o înregistrare din tabelul principal, SGBD Access șterge automat toate înregistrările dependente din tabelul subordonat care conțin în câmpul cheie străină valoarea cheii primare șterse (de ex., ștergerea clasei <code>c12</code> șterge automat elevii acelei clase).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. EXTINDERE ==================== -->
+    <section id="extindere" class="stage-panel">
+      <div class="card">
+        <h2>4. Extindere — Reflecția „3-2-1” și Tema în Google Classroom</h2>
+        <label><strong>3 concepte cheie reținute astăzi:</strong></label>
+        <input type="text" id="c3" placeholder="Ex.: cheie străină, corelație 1:∞, integritate referențială..." />
+
+        <label><strong>2 exemple de corelații din <code>Liceu 2026</code> / <code>BD_Liceu_2025</code>:</strong></label>
+        <input type="text" id="c2" placeholder="Ex.: Elevi – Reușita (1:∞); Clase – Elevi (1:∞)..." />
+
+        <label><strong>1 întrebare sau nelămurire:</strong></label>
+        <input type="text" id="c1" placeholder="Scrieți o întrebare..." />
+
+        <button class="btn" onclick="exportReflection()">Descarcă fișa „3-2-1” (.txt)</button>
+        <span id="export-msg" class="feedback"></span>
+
+        <h3>Tema pentru acasă & Predarea în Google Classroom</h3>
+        <p>1. <strong>Lucrarea de laborator (Classroom — Tema: <em>Stabilirea corelațiilor între tabele</em>):</strong> Finalizați baza de date <strong><code>Liceu_2026.accdb</code></strong> (tabelele <code>Disciplina</code>, <code>Profesori</code>, <code>Elevi</code>, <code>Reușita</code> corelate și populate cu date) și încărcați în Google Classroom atât <strong>fișierul Access (<code>.accdb</code>)</strong>, cât și <strong>Raportul Word (<code>.docx</code> — Portofoliul lucrului individual)</strong> cu capturile schemei <em>Relationships</em> și ale celor 4 tabele.</p>
+        <p>2. <strong>Teoretic (Manual):</strong> De studiat § 4.6 (pag. 141–142) și de răspuns în scris la întrebările 1, 2, 4, 5 (pag. 142).</p>
+
+        <button class="hint-toggle" onclick="toggleBox('hw-guide')">Vezi modele suplimentare de corelații (Biblioteca / Muzică / Rețete)</button>
+        <div id="hw-guide" class="solution-box">
+          <strong>Reper suplimentar de proiectare (exercițiile 8–9, pag. 140):</strong>
+          <ul class="steps-list">
+            <li><strong>Varianta A — Biblioteca școlii:</strong> Tabel 1: <code>Autori</code> (<em>ID_Autor</em> [PK], <em>Nume_Autor</em>, <em>Tara</em>) → Tabel 2: <code>Carti</code> (<em>ID_Carte</em> [PK], <em>Titlu</em>, <em>An_Aparitie</em>, <em>ID_Autor</em> [FK]).</li>
+            <li><strong>Varianta B — Colecția de muzică (Ex. 8, pag. 140):</strong> Tabel 1: <code>Interpreti</code> (<em>ID_Interpret</em> [PK], <em>Nume_Interpret</em>) → Tabel 2: <code>Piese</code> (<em>ID_Piesa</em> [PK], <em>Titlu</em>, <em>An</em>, <em>Format</em>, <em>Nota_Evaluare</em>, <em>ID_Interpret</em> [FK]).</li>
+            <li><strong>Varianta C — Rețete culinare (Ex. 9, pag. 140):</strong> Tabel 1: <code>Categorii</code> (<em>ID_Categ</em> [PK], <em>Tip_Fel</em>) → Tabel 2: <code>Retete</code> (<em>ID_Reteta</em> [PK], <em>Denumire</em>, <em>Timp_Pregatire</em>, <em>Origine</em>, <em>ID_Categ</em> [FK]).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Resursă educațională digitală • Informatică, clasa a XII-a „B” • Tema: Stabilirea corelațiilor între tabele
+  </footer>
+
+  <script>
+    function showStage(id, btn) {
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function toggleBox(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function checkOpt(btn, isCorrect, msg) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      const fb = parent.nextElementSibling;
+      fb.textContent = msg;
+      fb.style.color = isCorrect ? '#145a32' : '#78281f';
+    }
+
+    function simulateChaosEdit() {
+      const cells = document.querySelectorAll('.dir-cell');
+      if (cells.length > 0) {
+        cells[0].textContent = 'Cojocaru Maria';
+        const msg = document.getElementById('chaos-msg');
+        msg.textContent = 'Atenție! Doar primul rând s-a schimbat: apar date contradictorii pentru aceeași clasă (c12). Apăsați butonul verde pentru soluție.';
+        msg.style.color = '#78281f';
+      }
+    }
+
+    function resetChaos() {
+      document.querySelectorAll('.dir-cell').forEach(c => c.textContent = 'Semendeaev Angela');
+      document.getElementById('chaos-msg').textContent = '';
+    }
+
+    const stepsText = {
+      0: '<strong>Algoritmul complet (Ex. 1, pag. 142):</strong><br/>1) Închideți tabelele deschise; 2) Accesați <em>Database Tools → Relationships</em> și adăugați tabelele din <em>Show Table</em>; 3) Trageți (Drag & Drop) Cheia Primară peste Cheia Străină (de același tip și dimensiune); 4) Bifați <em>Enforce Referential Integrity</em> (și opțiunile <em>Cascade</em>); 5) Apăsați <em>Create</em>.',
+      1: '<strong>Pasul 1:</strong> Închideți toate tabelele deschise în Microsoft Access.',
+      2: '<strong>Pasul 2:</strong> Accesați fila <em>Database Tools → Relationships</em> și adăugați tabelele din fereastra <em>Show Table</em>.',
+      3: '<strong>Pasul 3:</strong> Trageți (Drag & Drop) câmpul <em>Cheie Primară</em> din tabelul principal peste câmpul <em>Cheie Străină</em> (același tip de date) din tabelul subordonat.',
+      4: '<strong>Pasul 4:</strong> În caseta <em>Edit Relationships</em>, bifați <em>Enforce Referential Integrity</em> și opțiunile de cascadă dorite.',
+      5: '<strong>Pasul 5:</strong> Apăsați <em>Create</em> pentru a salva corelația și verificați simbolurile <code>1</code> și <code>∞</code>.'
+    };
+
+    function showAlgoStep(n) {
+      document.getElementById('algo-desc').innerHTML = stepsText[n];
+    }
+
+    function simulateCascadeDelete() {
+      const checked = document.getElementById('cascade-del-chk').checked;
+      const out = document.getElementById('cascade-result');
+      if (checked) {
+        out.textContent = 'Cu Cascade Delete Related Records activat: ștergerea înregistrării „c12” elimină automat și toți elevii din clasa a XII-a D.';
+        out.style.color = '#78281f';
+      } else {
+        out.textContent = 'Cu integritatea referențială activată fără Cascade Delete: Access blochează ștergerea clasei „c12” cât timp există elevi asociați.';
+        out.style.color = '#145a32';
+      }
+    }
+
+    function resetCascadeDemo() {
+      document.getElementById('cascade-result').textContent = '';
+    }
+
+    function exportReflection() {
+      const c3 = document.getElementById('c3').value || '-';
+      const c2 = document.getElementById('c2').value || '-';
+      const c1 = document.getElementById('c1').value || '-';
+      const content = `FIȘA 3-2-1 — STABILIREA CORELAȚIILOR ÎNTRE TABELE (Clasa a XII-a B)\n\n3 concepte: ${c3}\n2 exemple: ${c2}\n1 întrebare: ${c1}\n`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Fisa_321_Corelatii_Tabele.txt';
+      a.click();
+      document.getElementById('export-msg').textContent = 'Fișa a fost descărcată!';
+      document.getElementById('export-msg').style.color = '#145a32';
+    }
+  </script>
+</body>
+</html>
